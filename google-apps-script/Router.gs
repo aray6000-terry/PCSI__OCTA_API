@@ -19,7 +19,7 @@ function apiRoutes_() {
   const withParams = fn => params => fn(params);
   return {
     ping: { public: true, handle: () => ({
-      success: true, apiVersion: "20261201_V15", message: "Leave System API is online.", timestamp: new Date().toISOString(),
+      success: true, apiVersion: API_VERSION, message: "Leave System API is online.", timestamp: new Date().toISOString(),
       googleClientId: getGoogleClientId_(), passwordLoginEnabled: isPasswordLoginEnabled_()
     }) },
     login: { public: true, handle: params => isPasswordLoginEnabled_()

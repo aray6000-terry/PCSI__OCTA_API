@@ -188,9 +188,10 @@ const ApiService = {
           throw new Error("無法解析伺服器回應 (" + jsonErr.message + ")");
         }
 
+        // 只有 ping / 初始資料會帶版本號；其他回應沿用上次得知的版本，不要誤判為舊版後端
         if (result && result.apiVersion) {
           this._remoteApiVersion = result.apiVersion;
-        } else {
+        } else if (!this._remoteApiVersion) {
           this._remoteApiVersion = "legacy";
         }
 

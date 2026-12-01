@@ -29,7 +29,7 @@ function getBootstrapData(currentUserId, authToken, shouldSync) {
   const scoped = scopeRecordsFor_(currentUser, users, all);
   return {
     success: true,
-    apiVersion: "20261008_V3",
+    apiVersion: API_VERSION,
     timestamp: new Date().toISOString(),
     data: {
       currentUser: Object.assign({}, currentUser, { password_hash: undefined, isSuperAdmin: isSuperAdmin_(currentUser) }),

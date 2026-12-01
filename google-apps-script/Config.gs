@@ -25,6 +25,9 @@
 
 const TZ = "Asia/Taipei";
 
+// 後端版本 (所有回應共用同一個值；前端頁尾與連線燈號會顯示)
+const API_VERSION = "20261201_V15";
+
 const CONFIG = {
   WORK_START: "08:30",
   WORK_END: "18:00",
