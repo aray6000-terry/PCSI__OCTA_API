@@ -193,7 +193,7 @@ const LeaveEngine = {
     totalMonths = Math.max(0, totalMonths);
     const years = Math.floor(totalMonths / 12), months = totalMonths % 12;
 
-    // 與後端 Code.gs calculateStatutoryAnnualLeaveHours 完全相同的算法
+    // 與後端 Balances.gs calculateStatutoryAnnualLeaveHours 完全相同的算法
     const DAY = 86400000, yStart = new Date(targetYear, 0, 1).getTime(), yEnd = new Date(targetYear + 1, 0, 1).getTime();
     const parts = [];
     let rawDays = 0;
@@ -281,25 +281,26 @@ const LeaveEngine = {
     return match ? match[1] : s;
   },
 
+  // 角色名稱 (相容中文)：管理者與人資
+  ADMIN_ROLE_NAMES: ["admin", "管理者", "管理員", "超級管理員", "超級管理者"],
+  HR_ROLE_NAMES: ["hr", "人資", "人事"],
+
+  roleOf(user) {
+    return (user.role || "").toString().trim().toLowerCase();
+  },
+
+  // EMP001 為系統建置者帳號，固定視為管理者
+  isFounderAccount(user) {
+    return (user.id || "").toString().trim().toUpperCase() === "EMP001";
+  },
+
   /**
    * 判定使用者是否具備管理者/人資權限 (完全以 role 欄位為準)
    */
   isUserAdmin(user) {
     if (!user) return false;
-    const id = (user.id || "").toString().trim().toUpperCase();
-    const role = (user.role || "").toString().trim().toLowerCase();
-
-    return (
-      id === "EMP001" ||
-      role === "admin" ||
-      role === "hr" ||
-      role === "管理者" ||
-      role === "管理員" ||
-      role === "人資" ||
-      role === "人事" ||
-      role === "超級管理員" ||
-      role === "超級管理者"
-    );
+    const role = this.roleOf(user);
+    return this.isFounderAccount(user) || this.ADMIN_ROLE_NAMES.includes(role) || this.HR_ROLE_NAMES.includes(role);
   },
 
   /**
@@ -307,22 +308,9 @@ const LeaveEngine = {
    */
   isSystemAdmin(user) {
     if (!user) return false;
-    const id = (user.id || "").toString().trim().toUpperCase();
-    const role = (user.role || "").toString().trim().toLowerCase();
-
     // 純 HR / 人資 / 人事身分不具備後端串接設定權限
-    if (role === "hr" || role === "人資" || role === "人事") {
-      return false;
-    }
-
-    return (
-      id === "EMP001" ||
-      role === "admin" ||
-      role === "管理者" ||
-      role === "管理員" ||
-      role === "超級管理員" ||
-      role === "超級管理者"
-    );
+    if (this.isHR(user)) return false;
+    return this.isFounderAccount(user) || this.ADMIN_ROLE_NAMES.includes(this.roleOf(user));
   },
 
   /**
@@ -330,8 +318,7 @@ const LeaveEngine = {
    */
   isHR(user) {
     if (!user) return false;
-    const role = (user.role || "").toString().trim().toLowerCase();
-    return role === "hr" || role === "人資" || role === "人事";
+    return this.HR_ROLE_NAMES.includes(this.roleOf(user));
   },
 
   /**

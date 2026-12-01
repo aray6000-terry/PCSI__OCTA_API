@@ -98,7 +98,7 @@ function backupCommitToDrive_(ref) {
   }
   const zipBlob = res.getBlob().setName(`原始碼_${short}.zip`).setContentType("application/zip");
 
-  const folderName = Utilities.formatDate(commit.date, "Asia/Taipei", "yyyy-MM-dd_HHmm") + "_" + short;
+  const folderName = formatTaipei_(commit.date, "yyyy-MM-dd_HHmm") + "_" + short;
   const versionFolder = DriveApp.getFolderById(BACKUP_CONFIG.FOLDER_ID).createFolder(folderName);
   versionFolder.createFile(zipBlob);
 
@@ -119,13 +119,13 @@ function backupCommitToDrive_(ref) {
   const version = "v" + log.getLastRow(); // 第 1 列是標題，第一個版本為 v1
   log.appendRow([
     version,
-    Utilities.formatDate(commit.date, "Asia/Taipei", "yyyy-MM-dd HH:mm"),
+    formatTaipei_(commit.date, "yyyy-MM-dd HH:mm"),
     short,
     note,
     count,
     versionFolder.getUrl(),
     `https://github.com/${BACKUP_CONFIG.OWNER}/${BACKUP_CONFIG.REPO}/commit/${commit.sha}`,
-    Utilities.formatDate(new Date(), "Asia/Taipei", "yyyy-MM-dd HH:mm")
+    formatTaipei_(new Date(), "yyyy-MM-dd HH:mm")
   ]);
   return `已備份 ${version} ${short}「${note}」共 ${count} 個檔案 → ${folderName}`;
 }

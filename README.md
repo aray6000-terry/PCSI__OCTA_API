@@ -26,27 +26,71 @@
    - 加班申報表（支援平日加班 1.34x、假日加班 1.67x 等換算倍率）。
    - 主管核准後自動轉換補休額度入帳，員工可直接於請假單選擇「補休假」進行扣抵。
 6. **Google Sheet 後端一鍵建表**：
-   - 提供 `Code.gs`，在 Google Sheet Apps Script 執行 `initDatabase()` 即一鍵建妥所有表格與種子資料。
+   - 在 Google Sheet 的 Apps Script 執行 `initDatabase()` 即一鍵建妥所有表格與種子資料 (程式在 `Setup.gs`)。
    - 支援無縫切換【Google Sheet 雲端同步】與【本機展示資料庫】。
 
 ---
 
 ## 📁 檔案結構
 
+程式依「單一職責 (SRP)」拆檔，重複邏輯集中在共用模組 (DRY)。
+
 ```
-d:\#1_GOOGLE_Antigravity\請假系統/
-├── index.html                      # 現代化前端單頁應用程式入口 (Web & Mobile)
-├── css/
-│   └── style.css                   # 設計系統、Glassmorphism、卡片、表單與響應式樣式
+├── index.html                      # 前端單頁應用程式入口 (Web & Mobile)
+├── css/style.css                   # 設計系統與響應式樣式
 ├── js/
-│   ├── config.js                   # 系統工時常數、假別規則與 2026 國定假日
-│   ├── engine.js                   # 智慧工時試算、衝突防呆與審核鏈計算引擎
-│   ├── mock-data.js                # 本機展示模擬資料庫與 LocalStorage 持久化
-│   ├── api.js                      # 統一 API 服務層 (自動切換 Google Apps Script 或 Mock)
-│   └── app.js                      # 前端互動邏輯、身分切換、表單驗證與彈窗控制器
-└── google-apps-script/
-    ├── Code.gs                     # Google Apps Script 完整後端與資料庫初始化腳本
-    └── appsscript.json             # GAS 專案設定檔
+│   ├── config.js                   # 系統常數、假別規則、後端網址
+│   ├── utils.js                    # 共用工具：XSS 跳脫、登入憑證存取、單號產生、重複單號處理
+│   ├── engine.js                   # 工時試算、衝突防呆、特休計算、角色判斷
+│   ├── mock-data.js                # 本機展示模式的初始資料
+│   ├── xlsx-lite.js                # Excel 匯出
+│   ├── api.js                      # API 傳輸層 (呼叫 Google Apps Script，連線失敗時唯讀降級)
+│   ├── mock-api.js                 # 本機展示模式的模擬後端
+│   └── app/                        # 主應用程式 App，依功能拆成模組 (core 最先、main 最後載入)
+│       ├── core.js                 #   全域狀態、資料載入、頁面切換與權限、提示訊息、對話框
+│       ├── auth.js                 #   Google 登入、登出
+│       ├── dashboard.js            #   差勤儀表板
+│       ├── leave.js / overtime.js  #   請假 (含撤銷 / 銷假)、加班
+│       ├── approvals.js            #   簽核中心與待簽數量提示
+│       ├── calendar.js / history.js#   團隊行事曆、歷史紀錄查詢與匯出
+│       ├── punch.js                #   線上打卡
+│       ├── attendance.js           #   我的出勤、今日出勤總覽、出勤匯出
+│       ├── locations.js            #   打卡地點維護
+│       ├── admin.js                #   人事差勤與帳號權限管理
+│       ├── settings.js             #   系統後端設定 (僅最高管理者)
+│       └── main.js                 #   啟動
+├── google-apps-script/             # 後端 (同一個 Apps Script 專案內的所有 .gs 共用全域範圍)
+│   ├── Config.gs                   # 系統常數、單據狀態、假別規則
+│   ├── Utils.gs                    # 日期時間、單號產生、HTML 跳脫
+│   ├── Db.gs                       # 試算表存取層 (讀表、找列、依欄位名稱寫入、相容中文標題)
+│   ├── Permissions.gs              # 角色與權限判斷、簽核權限
+│   ├── Auth.gs                     # token、Google 帳號登入
+│   ├── Router.gs                   # Web App 入口與 action 路由表
+│   ├── Users.gs                    # 帳號管理
+│   ├── Balances.gs                 # 假別額度、勞基法特休、補休結轉
+│   ├── Leave.gs                    # 工時計算、請假申請規則、撤銷 / 銷假
+│   ├── Overtime.gs                 # 加班申報
+│   ├── Approvals.gs                # 簽核 (請假、銷假、加班、批次) 與簽核歷程
+│   ├── Bootstrap.gs                # 前端初始資料 (依角色過濾)
+│   ├── Setup.gs                    # 建表、種子資料、每日同步維護
+│   ├── AttendanceRules.gs          # 出勤判定規則 (遲到、早退、請假涵蓋)
+│   ├── Attendance.gs               # 打卡、出勤查詢、總覽、匯出
+│   ├── Locations.gs                # 打卡地點
+│   ├── Notifier.gs                 # 每日待簽核通知信
+│   ├── DriveBackup.gs              # GitHub → Google Drive 版本備份
+│   ├── GoogleSheet_Client.gs       # 程式庫 (Library) 模式的橋接檔
+│   └── appsscript.json
+└── test/
+    ├── compare-with.sh             # 行為比對：目前程式 vs 指定舊版本 (重構後必跑)
+    ├── gas/                        # 後端：在 Node 模擬 Google 試算表執行 .gs
+    └── ui/                         # 前端：無頭瀏覽器錄製畫面 (展示模式、前後端整合)
+```
+
+### 修改程式後的檢查
+
+```bash
+node test-engine.js                 # 工時與特休計算單元測試
+test/compare-with.sh HEAD           # 與上一版比對：後端 API、前端畫面、前後端整合三組行為必須完全相同
 ```
 
 ---
@@ -93,7 +137,7 @@ d:\#1_GOOGLE_Antigravity\請假系統/
 #### 方式 B：獨立複製腳本模式
 1. 開啟 [Google Sheets](https://sheets.new) 建立新試算表。
 2. 點選頂部選單 **擴充功能 (Extensions) > Apps Script**。
-3. 將 [`google-apps-script/Code.gs`](file:///google-apps-script/Code.gs) 完整複製並貼上到編輯器。
+3. 把 `google-apps-script/` 內除了 `GoogleSheet_Client.gs` 以外的所有 `.gs` 檔，各新增一個同名指令碼檔案並貼上內容。
 4. 在上方執行函式選擇 `initDatabase` 並點擊「執行」完成建表。
 5. 點擊右上角 **部署 > 新增部署作業**，類型選擇 **網路應用程式 (Web app)**，誰可以存取設為 **所有人 (Anyone)**，複製產生的 URL。
 

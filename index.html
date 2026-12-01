@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
   <!-- 核心樣式 -->
-  <link rel="stylesheet" href="css/style.css?v=20261123_1">
+  <link rel="stylesheet" href="css/style.css?v=20261201_1">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -1572,11 +1572,27 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <!-- 系統核心 JS 模組載入 (防快取版本) -->
-  <script src="js/config.js?v=20261123_1"></script>
-  <script src="js/engine.js?v=20261123_1"></script>
-  <script src="js/mock-data.js?v=20261123_1"></script>
-  <script src="js/xlsx-lite.js?v=20261123_1"></script>
-  <script src="js/api.js?v=20261123_1"></script>
-  <script src="js/app.js?v=20261123_1"></script>
+<script src="js/config.js?v=20261201_1"></script>
+  <script src="js/utils.js?v=20261201_1"></script>
+  <script src="js/engine.js?v=20261201_1"></script>
+  <script src="js/mock-data.js?v=20261201_1"></script>
+  <script src="js/xlsx-lite.js?v=20261201_1"></script>
+  <script src="js/api.js?v=20261201_1"></script>
+  <script src="js/mock-api.js?v=20261201_1"></script>
+  <!-- 主應用程式：core 必須最先載入，main 最後載入 -->
+  <script src="js/app/core.js?v=20261201_1"></script>
+  <script src="js/app/auth.js?v=20261201_1"></script>
+  <script src="js/app/dashboard.js?v=20261201_1"></script>
+  <script src="js/app/leave.js?v=20261201_1"></script>
+  <script src="js/app/overtime.js?v=20261201_1"></script>
+  <script src="js/app/approvals.js?v=20261201_1"></script>
+  <script src="js/app/calendar.js?v=20261201_1"></script>
+  <script src="js/app/history.js?v=20261201_1"></script>
+  <script src="js/app/punch.js?v=20261201_1"></script>
+  <script src="js/app/attendance.js?v=20261201_1"></script>
+  <script src="js/app/locations.js?v=20261201_1"></script>
+  <script src="js/app/admin.js?v=20261201_1"></script>
+  <script src="js/app/settings.js?v=20261201_1"></script>
+  <script src="js/app/main.js?v=20261201_1"></script>
 </body>
 </html>
